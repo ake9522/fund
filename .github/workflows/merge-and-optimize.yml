@@ -9,10 +9,14 @@ on:
       - completed
   workflow_dispatch:
     inputs:
-      skip_optimize:
-        description: "ข้ามขั้นตอน Optimize แผน A-J (true/false)"
+      iterations:
+        description: "จำนวนพอร์ตที่สุ่มต่อแผน (10000 = เต็มระบบ, 500 = ทดสอบเร็ว)"
         required: false
-        default: "false"
+        default: "10000"
+      plans:
+        description: "เลือกเฉพาะแผน เช่น A,B (เว้นว่าง = รันครบ A-J)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -45,18 +49,15 @@ jobs:
       - name: Build merged_fund_for_optimzed.csv
         run: python -u build_merged_fund.py
 
-      - name: Download latest NAV Parquet from Releases
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          mkdir -p build
-          if gh release view latest >/dev/null 2>&1; then
-            gh release download latest -p "all_nav_indicators.parquet" -D build --clobber || true
-          fi
-
       - name: Run Optimize Plans A-J
-        if: ${{ github.event.inputs.skip_optimize != 'true' }}
-        run: python -u optimize_funds.py
+        run: |
+          ITER="${{ github.event.inputs.iterations || '10000' }}"
+          PLANS="${{ github.event.inputs.plans || '' }}"
+          if [ -n "$PLANS" ]; then
+            python -u optimize_funds.py --iterations "$ITER" --plans "$PLANS"
+          else
+            python -u optimize_funds.py --iterations "$ITER"
+          fi
 
       - name: Commit and push merged & optimized data
         run: |
