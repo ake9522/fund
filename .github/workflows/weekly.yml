@@ -1,0 +1,62 @@
+name: Weekly Finnomena Update
+
+on:
+  schedule:
+    # วันเสาร์ 09:00 น. เวลาไทย (02:00 UTC)
+    - cron: "0 2 * * 6"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "จำกัดจำนวนกอง (0 = ทั้งหมด)"
+        required: false
+        default: "200"
+      workers:
+        description: "จำนวน Thread พร้อมกัน (แนะนำ 5-8)"
+        required: false
+        default: "5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: finnomena-data-update
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run weekly scraper
+        env:
+          FINNOMENA_MIN_DELAY: "0.2"
+          FINNOMENA_MAX_DELAY: "0.6"
+        run: |
+          LIMIT="${{ github.event.inputs.limit || '0' }}"
+          WORKERS="${{ github.event.inputs.workers || '5' }}"
+          python fetch_finnomena.py --mode weekly --limit "$LIMIT" --workers "$WORKERS"
+
+      - name: Commit and push data changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "chore(weekly): update overview, portfolio and fee"
+            git push
+          fi
