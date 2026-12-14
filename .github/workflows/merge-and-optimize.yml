@@ -1,4 +1,4 @@
-name: Build Merged Fund Data
+name: Merge & Optimize Fund Data
 
 on:
   workflow_run:
@@ -8,6 +8,11 @@ on:
     types:
       - completed
   workflow_dispatch:
+    inputs:
+      skip_optimize:
+        description: "ข้ามขั้นตอน Optimize แผน A-J (true/false)"
+        required: false
+        default: "false"
 
 permissions:
   contents: write
@@ -17,11 +22,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  merge-data:
+  merge-and-optimize:
     runs-on: ubuntu-latest
-    # ทำงานเมื่อกดรันมือ หรือเมื่อ workflow ก่อนหน้าจบแบบ success เท่านั้น
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
-    timeout-minutes: 30
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repository (latest main)
@@ -41,14 +45,27 @@ jobs:
       - name: Build merged_fund_for_optimzed.csv
         run: python -u build_merged_fund.py
 
-      - name: Commit and push merged CSV
+      - name: Download latest NAV Parquet from Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p build
+          if gh release view latest >/dev/null 2>&1; then
+            gh release download latest -p "all_nav_indicators.parquet" -D build --clobber || true
+          fi
+
+      - name: Run Optimize Plans A-J
+        if: ${{ github.event.inputs.skip_optimize != 'true' }}
+        run: python -u optimize_funds.py
+
+      - name: Commit and push merged & optimized data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/merged_fund_for_optimzed.csv
+          git add data/merged_fund_for_optimzed.csv data/data_opt/
           if git diff --cached --quiet; then
-            echo "No changes in merged_fund_for_optimzed.csv."
+            echo "No changes in merged or optimized data."
           else
-            git commit -m "chore(merge): update merged_fund_for_optimzed.csv"
+            git commit -m "chore(optimize): update merged fund data and plans A-J"
             git push
           fi
