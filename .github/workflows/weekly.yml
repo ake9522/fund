@@ -2,14 +2,14 @@ name: Weekly Finnomena Update
 
 on:
   schedule:
-    # วันเสาร์ 09:00 น. เวลาไทย (02:00 UTC)
-    - cron: "0 2 * * 6"
+    # วันอาทิตย์ 05:10 น. เวลาไทย (วันเสาร์ 22:10 UTC)
+    - cron: "10 22 * * 6"
   workflow_dispatch:
     inputs:
       limit:
         description: "จำกัดจำนวนกอง (0 = ทั้งหมด)"
         required: false
-        default: "200"
+        default: "0"
       workers:
         description: "จำนวน Thread พร้อมกัน (แนะนำ 5-8)"
         required: false
