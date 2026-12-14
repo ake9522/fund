@@ -1,0 +1,54 @@
+name: Build Merged Fund Data
+
+on:
+  workflow_run:
+    workflows:
+      - "Daily Finnomena Update"
+      - "Weekly Finnomena Update"
+    types:
+      - completed
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: finnomena-data-update
+  cancel-in-progress: false
+
+jobs:
+  merge-data:
+    runs-on: ubuntu-latest
+    # ทำงานเมื่อกดรันมือ หรือเมื่อ workflow ก่อนหน้าจบแบบ success เท่านั้น
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository (latest main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build merged_fund_for_optimzed.csv
+        run: python -u build_merged_fund.py
+
+      - name: Commit and push merged CSV
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/merged_fund_for_optimzed.csv
+          if git diff --cached --quiet; then
+            echo "No changes in merged_fund_for_optimzed.csv."
+          else
+            git commit -m "chore(merge): update merged_fund_for_optimzed.csv"
+            git push
+          fi
