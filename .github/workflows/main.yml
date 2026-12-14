@@ -1,56 +1,60 @@
-name: Fund Automation
+name: Update Finnomena Fund Data
 
 on:
   schedule:
-    # 02:00 น. เวลาไทย คือ 19:00 น. ของวันก่อนหน้าในเวลา UTC
-    # รันเวลา 19:00 UTC ในวัน จันทร์, อังคาร, พุธ, พฤหัส, เสาร์
-    # จะตรงกับเวลาไทย 02:00 น. ในวัน อังคาร, พุธ, พฤหัส, ศุกร์, อาทิตย์
-    - cron: '0 19 * * 1,2,3,4,6'
-  workflow_dispatch: # ปุ่มกดรันเองเพื่อทดสอบ
+    # รันทุกวันจันทร์-ศุกร์ เวลา 22:00 น. เวลาไทย (15:00 UTC)
+    - cron: "0 15 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "จำกัดจำนวนกองสำหรับทดสอบ (0 = ดึงทั้งหมด)"
+        required: false
+        default: "5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: finnomena-data-update
+  cancel-in-progress: false
 
 jobs:
-  run-scraper:
+  fetch-data:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write # สำคัญ: เพื่อให้บอทเซฟไฟล์ CSV กลับเข้า GitHub ได้
+    timeout-minutes: 350
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
+          cache: "pip"
 
-      - name: Install System Dependencies
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Finnomena scraper
+        env:
+          FINNOMENA_MIN_DELAY: "1.5"
+          FINNOMENA_MAX_DELAY: "3.5"
+          FINNOMENA_BATCH_SIZE: "50"
+          FINNOMENA_BATCH_PAUSE_MIN: "30"
+          FINNOMENA_BATCH_PAUSE_MAX: "60"
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libxml2-dev libxslt-dev
+          LIMIT="${{ github.event.inputs.limit || '0' }}"
+          python fetch_fund.py --limit "$LIMIT"
 
-      - name: Install Dependencies
+      - name: Commit and push if data changed
         run: |
-          pip install pandas selenium webdriver-manager beautifulsoup4 lxml html5lib requests numpy quantstats scikit-learn matplotlib seaborn
-
-      - name: Run Fund Automation
-        run: python fund_github.py
-
-      - name: Commit and Push Changes
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          
-          # ดึงข้อมูลล่าสุดจาก main มาก่อนเพื่อกันเส้นแตก
-          git fetch origin main
-          git checkout main
-
-          # Add ไฟล์ทั้งหมดรวมถึงในโฟลเดอร์
-          git add *.csv data_nav/*.csv data_opt/*.csv
-          
-          # ถ้ามีข้อมูลใหม่ ให้ Push กลับเข้า main ตรงๆ
-          if ! git diff --cached --quiet; then
-            git commit -m "Auto-update Fund data: $(date +'%Y-%m-%d %H:%M')"
-            git push origin main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
           else
-            echo "No changes detected, skipping push."
+            git commit -m "chore: update finnomena fund data"
+            git push
           fi
