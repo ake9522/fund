@@ -396,7 +396,7 @@ F00000M90L,ABIG,กองทุนเปิด อเบอร์ดีน อ�
 F00000MANJ,I-Emerging 10S2,กองทุนเปิดเอ็มเอฟซี อินเตอร์เนชั่นแนล อีเมอร์จิ้ง 10 ซีรี่ส์ 2,LC00002499,False
 F00000MEVB,ES-GLOBALEQ,กองทุนเปิดอีสท์สปริง Global Equity,LC00002475,False
 F00000MGE9,KTEF,กองทุนเปิดกรุงไทย สมาร์ท อิควิตี้ ฟันด์,LC00002469,False
-F00000MIAX,KT-AGRIANDFOOD,กองทุนเปิดเคแทม Sustainable Agriculture and Food,LC00003272,False
+F00000MIAX,KT-AGRIANDFOOD,กองทุนเปิดเคแทม Agriculture and Food Business,LC00003272,False
 F00000MJLV,ES-GOLDRMF-UH,กองทุนเปิดอีสท์สปริง ทองคำแท่งเพื่อการเลี้ยงชีพ-UH,LC00002497,False
 F00000MJLW,ES-GOLDRMF-H,กองทุนเปิดอีสท์สปริง ทองคำแท่งเพื่อการเลี้ยงชีพ-H,LC00002497,False
 F00000MK2E,K-INDIA-A(D),กองทุนเปิดเค อินเดีย หุ้นทุน-A ชนิดจ่ายเงินปันผล,LC00002633,False
@@ -2293,8 +2293,8 @@ F00001EWWJ,K-GPA22A-UI,กองทุนเปิดเค โกลบอล�
 F00001EWWK,K-GPE22B-UI,กองทุนเปิดเค โกลบอลไพรเวทอิควิตี้ 22B ห้ามขายผู้ลงทุนรายย่อย,LC00002499,False
 F00001EX1A,KT-PROPERTY-A,กองทุนเปิดเคแทม เวิลด์ พร็อพเพอร์ตี้ ฟันด์ ชนิดสะสมมูลค่า,LC00002659,False
 F00001EXGZ,SCBLARGEP,กองทุนเปิดไทยพาณิชย์ Thai Equity Large-Cap Multi-Factor Portfolio (ชนิดผู้ลงทุนกลุ่ม/บุคคล),LC00002469,False
-F00001F02I,KT-GREEN-A,กองทุนเปิดเคแทม Green Energy ชนิดสะสมมูลค่า,LC00003268,False
-F00001F02J,KT-GREEN-SSF,กองทุนเปิดเคแทม Green Energy ชนิดเพื่อการออม,LC00003268,False
+F00001F02I,KT-NEWENERGY-A,กองทุนเปิดเคแทม Global Alternative Energy ชนิดสะสมมูลค่า,LC00003268,False
+F00001F02J,KT-NEWENERGY-SSF,กองทุนเปิดเคแทม Global Alternative Energy ชนิดเพื่อการออม,LC00003268,False
 F00001F02K,ASP-APR-UI,กองทุนเปิด แอสเซทพลัส อัลไล ไพรเวทอิควิตี้-เรียลเอสเตท ห้ามขายผู้ลงทุนรายย่อย,LC00002499,False
 F00001F0JL,ES-GDIV,กองทุนเปิดอีสท์สปริง Global Dividend Equity,LC00002475,False
 F00001F0R6,PRINCIPAL GCF-C,กองทุนเปิดพรินซิเพิล โกลบอล คอมมอดิตี้ ชนิดผู้ลงทุนกลุ่ม,LC00002499,False
@@ -3616,6 +3616,8 @@ F00002KQUO,SCBAINFRA,กองทุนเปิดไทยพาณิชย�
 F00002KQUP,MKAI6S53,กองทุนเปิดเอ็มเอฟซีกาญจนทรัพย์ 6 ซีรี่ส์ 53 ห้ามขายผู้ลงทุนรายย่อย,LC00002499,False
 F00002KQUQ,SCBSB6M107,กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 6 เดือน 107,LC00002499,False
 F00002KQUR,SCBSB3M123,กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 3 เดือน 123,LC00002499,False
+F00002KQUS,SIGNATURE GINGRORMF,กองทุนเปิดซิกเนเจอร์ โกลบอล ไดนามิก อินคัม แอนด์ โกรทเพื่อการเลี้ยงชีพ,LC00002491,False
+F00002KQUT,SIGNATURE GINCOMERMF,กองทุนเปิดซิกเนเจอร์ โกลบอล ไดนามิก อินคัมเพื่อการเลี้ยงชีพ,LC00002487,False
 F00002KQUU,TLWORLDINCOMERMF,กองทุนเปิดทาลิส WORLD EQUITY HIGH INCOME เพื่อการเลี้ยงชีพ,LC00002475,False
 F00002KQUV,TLWORLDINCOME-X,กองทุนเปิดทาลิส WORLD EQUITY HIGH INCOME,LC00002475,False
 F00002KQUW,X-USSMV,กองทุนเปิดเอ็กซ์สปริง ยูเอส สมอลแคป แวลู,LC00002471,False
@@ -3630,6 +3632,7 @@ F00002KRJN,SCBSB3M124,กองทุนเปิดไทยพาณิชย�
 F00002KRRT,KKP VGF-UI-F,กองทุนเปิดเคเคพี เวียดนาม หุ้นเติบโต ห้ามขายผู้ลงทุนรายย่อย หน่วยลงทุนชนิด F,LC00002703,False
 F00002KS0Q,M-SPUS,กองทุนเปิดเอ็มเอฟซี ยูเอส อิสลามิก ฟันด์,LC00002471,False
 F00002KS0R,DAOL-FPLUS,กองทุนเปิด ดาโอ ฟิกซ์ อินคัม พลัส,LC00002479,False
+F00002KSET,ES-ASIATECH-UH RMF,กองทุนเปิดอีสท์สปริง Asia Technology Equity-Unhedged เพื่อการเลี้ยงชีพ,LC00002858,False
 F00002KSEU,FP GLEQ RMF,กองทุนเปิด เฟิร์ส พลัส โกลบอล อิควิตี้ เพื่อการเลี้ยงชีพ,LC00002475,False
 F00002KSEV,KT-ASIAV,กองทุนเปิดเคแทม Asia Value Equity,LC00002477,False
 F00002KSEW,K-GB6MDR,กองทุนเปิดเค พันธบัตร 6 เดือน DR,LC00002499,False
@@ -3651,6 +3654,7 @@ F00002KTI8,K-GDBOND-Z(A),กองทุนเปิดเค โกลบอล
 F00002KTXT,SCBSB6M108,กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 6 เดือน 108,LC00002499,False
 F00002KTYP,UIDPLUS-I,กองทุนเปิด ยูไนเต็ด อินคัม เดลี่ อัลตร้า พลัส ฟันด์ ชนิดเพื่อผู้ลงทุนนิติบุคคล,LC00002479,False
 F00002KUMV,M-JEPI-UH-S,กองทุนเปิดเอ็มเอฟซี ยูเอส อิควิตี้ พรีเมี่ยม อินคัม Unhedged ชนิดผู้ลงทุนกลุ่ม/บุคคล,LC00002471,False
+F00002KUNG,KT-NASDAQUH RMF,กองทุนเปิดเคแทม NASDAQ 100 Unhedged เพื่อการเลี้ยงชีพ,LC00002471,False
 F00002KUNH,ONE-WORLDRMF,กองทุนเปิด วรรณ World Stock เพื่อการเลี้ยงชีพ,LC00002475,False
 F00002KUNJ,KTGOV3M20S,กองทุนเปิดกรุงไทยพันธบัตร 3M20S,LC00002499,False
 F00002KUNK,SCBSB3M126,กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 3 เดือน 126,LC00002499,False
