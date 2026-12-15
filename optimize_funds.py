@@ -61,7 +61,7 @@ def _opt_worker(args: tuple[np.ndarray, np.ndarray, np.ndarray, int, int]):
     return None
 
 
-def _extract_yearly_returns(raw_val: Any) -> list[float] | None:
+def _extract_yearly_returns(raw_val: Any) -> dict[int, float] | None:
     if raw_val is None or (isinstance(raw_val, float) and np.isnan(raw_val)):
         return None
     items = None
@@ -76,12 +76,28 @@ def _extract_yearly_returns(raw_val: Any) -> list[float] | None:
                 continue
     if not isinstance(items, list):
         return None
-    vals = [
-        float(item["value"])
-        for item in items
-        if isinstance(item, dict) and item.get("value") is not None
-    ]
-    return vals if vals else None
+
+    by_year: dict[int, float] = {}
+    for idx, item in enumerate(items):
+        if not isinstance(item, dict):
+            continue
+        val = item.get("value")
+        if val is None:
+            continue
+        try:
+            fval = float(val)
+        except (TypeError, ValueError):
+            continue
+        if np.isnan(fval):
+            continue
+        year_raw = item.get("year")
+        try:
+            key = int(year_raw) if year_raw is not None else idx
+        except (TypeError, ValueError):
+            key = idx
+        by_year[key] = fval
+
+    return by_year if by_year else None
 
 
 # =============================================================================
@@ -212,17 +228,23 @@ def run_single_plan(
 
     # ไฟล์ที่ 4: correlation_coefficient_{X}.csv
     if "sharpe_ratio_1y" in df_filtered.columns and "returns_year" in df_filtered.columns:
-        top_funds = df_filtered.nlargest(500, "sharpe_ratio_1y")[["short_code", "returns_year"]]
+        top_funds = (
+            df_filtered.dropna(subset=["sharpe_ratio_1y"])
+            .nlargest(500, "sharpe_ratio_1y")[["short_code", "returns_year"]]
+            .drop_duplicates(subset=["short_code"])
+        )
         returns_dict = {}
         for _, row in top_funds.iterrows():
             y_ret = _extract_yearly_returns(row["returns_year"])
             if y_ret:
-                returns_dict[row["short_code"]] = y_ret
+                returns_dict[str(row["short_code"])] = y_ret
         if returns_dict:
-            pd.DataFrame(returns_dict).corr().to_csv(
+            df_corr_input = pd.DataFrame(returns_dict).sort_index()
+            df_corr_input.corr().to_csv(
                 OPT_DIR / f"correlation_coefficient_{plan_letter}.csv",
                 encoding="utf-8-sig",
             )
+
 
     print(f"✅ [Plan {plan_letter}] สำเร็จครบ 4 ไฟล์ (ใช้เวลา: {time.time() - t_start:.2f} วินาที)")
 
