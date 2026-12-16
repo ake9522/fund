@@ -3436,8 +3436,8 @@ F00002KBG5,DAOL-GTECHRMF,กองทุนเปิด ดาโอ โกล�
 F00002KBG6,DAOL-ACWI,กองทุนเปิด ดาโอ หุ้นโลก,LC00002475,False
 F00002KBGA,KT-JEPQ,กองทุนเปิดเคแทม Nasdaq Equity Premium Income,LC00002471,False
 F00002KBGC,ES-GOVCP6M61,กองทุนเปิดอีสท์สปริง พันธบัตรรัฐมุ่งรักษาเงินต้น 6M61,LC00002499,False
-F00002KBGF,KTWC-ALPHA-RG,กองทุนเปิดกรุงไทย World Class Alpha ชนิดขายคืนหน่วยลงทุนอัตโนมัติ RG,LC00002470,False
-F00002KBGG,KTWC-ALPHA-A,กองทุนเปิดกรุงไทย World Class Alpha ชนิดสะสมมูลค่า,LC00002470,False
+F00002KBGF,KTWC-ALPHA-RG,กองทุนเปิดกรุงไทย World Class Alpha ชนิดขายคืนหน่วยลงทุนอัตโนมัติ RG,LC00002475,False
+F00002KBGG,KTWC-ALPHA-A,กองทุนเปิดกรุงไทย World Class Alpha ชนิดสะสมมูลค่า,LC00002475,False
 F00002KBGJ,SCBSB6M98,กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 6 เดือน 98,LC00002499,False
 F00002KBGK,SCBSB3M113,กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 3 เดือน 113,LC00002499,False
 F00002KC1I,KTGOV3M10S,กองทุนเปิดกรุงไทยพันธบัตร 3M10S,LC00002499,False
@@ -3654,10 +3654,16 @@ F00002KTI8,K-GDBOND-Z(A),กองทุนเปิดเค โกลบอล
 F00002KTXT,SCBSB6M108,กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 6 เดือน 108,LC00002499,False
 F00002KTYP,UIDPLUS-I,กองทุนเปิด ยูไนเต็ด อินคัม เดลี่ อัลตร้า พลัส ฟันด์ ชนิดเพื่อผู้ลงทุนนิติบุคคล,LC00002479,False
 F00002KUMV,M-JEPI-UH-S,กองทุนเปิดเอ็มเอฟซี ยูเอส อิควิตี้ พรีเมี่ยม อินคัม Unhedged ชนิดผู้ลงทุนกลุ่ม/บุคคล,LC00002471,False
+F00002KUNE,I-GOLD-UH,กองทุนเปิดเอ็มเอฟซี อินเตอร์เนชั่นแนล โกลด์ Unhedged,LC00002497,False
 F00002KUNG,KT-NASDAQUH RMF,กองทุนเปิดเคแทม NASDAQ 100 Unhedged เพื่อการเลี้ยงชีพ,LC00002471,False
 F00002KUNH,ONE-WORLDRMF,กองทุนเปิด วรรณ World Stock เพื่อการเลี้ยงชีพ,LC00002475,False
 F00002KUNJ,KTGOV3M20S,กองทุนเปิดกรุงไทยพันธบัตร 3M20S,LC00002499,False
 F00002KUNK,SCBSB3M126,กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 3 เดือน 126,LC00002499,False
 F00002KVDM,SIGNATURE GINCOME-USD-A,กองทุนเปิดซิกเนเจอร์ โกลบอล ไดนามิก อินคัม ชนิดสกุลเงินดอลลาร์สหรัฐแบบสะสมมูลค่า,LC00002487,False
+F00002KW6U,KFTGB6M75,กองทุนเปิดกรุงศรีพันธบัตรไทย 6M75,LC00002499,False
+F00002KW6V,TLWORLDHEALTH-X,กองทุนเปิดทาลิส WORLD HEALTH,LC00002635,False
+F00002KW6Y,TLWORLDHEALTHRMF,กองทุนเปิดทาลิส WORLD HEALTH เพื่อการเลี้ยงชีพ,LC00002635,False
+F00002KWJD,SCBSB3M127,กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 3 เดือน 127,LC00002499,False
 F00002KWWV,B21/26,กองทุนรวมบัวหลวงธนรัฐ 21/26,LC00002499,False
+F00002KXZZ,SCBSB6M109,กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 6 เดือน 109,LC00002499,False
 FOUSA06LQF,TDEX,กองทุนเปิดไทยเด็กซ์เซ็ท 50 อีทีเอฟ,LC00002660,False
