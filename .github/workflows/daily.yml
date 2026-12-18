@@ -2,8 +2,8 @@ name: Daily Finnomena Update
 
 on:
   schedule:
-    # อังคาร-เสาร์ 00:07 น. เวลาไทย (จันทร์-ศุกร์ 17:07 UTC)
-    - cron: "07 17 * * 1-5"
+    # อังคาร-เสาร์ 01:07 น. เวลาไทย (จันทร์-ศุกร์ 18:07 UTC)
+    - cron: "07 18 * * 1-5"
   workflow_dispatch:
     inputs:
       limit:
