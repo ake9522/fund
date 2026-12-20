@@ -129,15 +129,16 @@ def run_single_plan(
     print(f"\n🚀 [Plan {plan_letter}] กำลังประมวลผล {amc_name}...")
 
     amc_series = df_perf_all["amc_name_en"].astype(str).str.strip()
-    df_filtered = df_perf_all[
-        (amc_series == amc_name)
-        & _is_no_tax_type(df_perf_all["fund_tax_type"])
-        & (~df_perf_all["short_code"].astype(str).str.contains("PVD", case=False, na=False))
+    m_amc = amc_series == amc_name
+    m_tax = _is_no_tax_type(df_perf_all["fund_tax_type"])
+    m_name = (
+        (~df_perf_all["short_code"].astype(str).str.contains("PVD", case=False, na=False))
         & (~df_perf_all["name_th"].astype(str).str.contains("สถาบัน", case=False, na=False))
         & (~df_perf_all["name_th"].astype(str).str.contains("ห้ามขายผู้ลงทุนรายย่อย", case=False, na=False))
         & (~df_perf_all["name_th"].astype(str).str.contains("เพื่อผู้ลงทุนนิติบุคคล", case=False, na=False))
         & (~df_perf_all["name_th"].astype(str).str.contains("อัตโน", case=False, na=False))
-    ].copy()
+    )
+    df_filtered = df_perf_all[m_amc & m_tax & m_name].copy()
 
     df_filtered["total_return_1y"] = pd.to_numeric(df_filtered["total_return_1y"], errors="coerce")
     df_filtered["std_1y"] = pd.to_numeric(df_filtered["std_1y"], errors="coerce")
@@ -146,7 +147,13 @@ def run_single_plan(
     df_opt["std_1y"] = df_opt["std_1y"].clip(lower=1e-6)
 
     if len(df_opt) < 10:
-        print(f"⚠️ ข้าม {amc_name}: มีกองทุนที่เข้าเกณฑ์ไม่ถึง 10 กอง ({len(df_opt)} กอง) — คงไฟล์เดิมไว้")
+        print(
+            f"⚠️ ข้าม {amc_name}: เข้าเกณฑ์ไม่ถึง 10 กอง ({len(df_opt)} กอง) — คงไฟล์เดิมไว้ "
+            f"[รวม={len(df_perf_all)}, ตรงAMC={int(m_amc.sum())}, "
+            f"หลังกรองภาษี+ชื่อ={len(df_filtered)}, "
+            f"มีreturn_1y={int(df_filtered['total_return_1y'].notna().sum())}, "
+            f"มีstd_1y={int(df_filtered['std_1y'].notna().sum())}]"
+        )
         return False
 
     codes_arr = df_opt["short_code"].to_numpy()
@@ -298,6 +305,14 @@ def main() -> None:
     OPT_DIR.mkdir(parents=True, exist_ok=True)
 
     df_perf_all = pd.read_csv(MERGED_FILE, low_memory=False)
+
+    print(
+        f"📋 สรุป merged: {len(df_perf_all)} แถว | "
+        f"total_return_1y(ไม่ว่าง)={pd.to_numeric(df_perf_all['total_return_1y'], errors='coerce').notna().sum()} | "
+        f"std_1y(ไม่ว่าง)={pd.to_numeric(df_perf_all['std_1y'], errors='coerce').notna().sum()}"
+    )
+    print("📋 ตัวอย่าง amc_name_en:", df_perf_all["amc_name_en"].dropna().unique()[:15].tolist())
+    
     total_start = time.time()
 
     succeeded = 0
