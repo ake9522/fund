@@ -287,7 +287,12 @@ def fetch_endpoint_csv(
 
     def _one(fid: str) -> tuple[str, dict | None]:
         res = client.get_json(f"v2/public/funds/{fid}{suffix}")
-        return fid, res if isinstance(res, dict) else None
+        if not isinstance(res, dict):
+            return fid, None
+        # กันกรณี API คืน status=false หรือ data=null มาทับข้อมูลเดิม
+        if res.get("status") is False or not isinstance(res.get("data"), dict):
+            return fid, None
+        return fid, res
 
     done = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as ex:
