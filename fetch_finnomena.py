@@ -468,6 +468,27 @@ def build_indicators_outputs() -> None:
         f"และ {latest_csv_path} ({len(latest_rows)} กอง) ใน {time.time() - start:.1f}s"
     )
 
+# =============================================================================
+# New Fund Detection Helper
+# =============================================================================
+def get_existing_fund_ids(filename: str) -> set[str]:
+    """อ่านชุด fund_id ที่มีอยู่แล้วในไฟล์ CSV เพื่อหากองทุนที่เพิ่งเปิดใหม่"""
+    path = DATA_DIR / filename
+    if not path.exists():
+        return set()
+    try:
+        cols = pd.read_csv(path, nrows=0).columns.tolist()
+        key_col = (
+            "data.fund_id"
+            if "data.fund_id" in cols
+            else ("fund_id" if "fund_id" in cols else None)
+        )
+        if not key_col:
+            return set()
+        s = pd.read_csv(path, usecols=[key_col], dtype=str)[key_col]
+        return set(s.dropna().str.strip())
+    except Exception:
+        return set()
 
 # =============================================================================
 # CLI Entrypoint
@@ -499,6 +520,15 @@ def main() -> None:
         fetch_endpoint_csv(client, fund_ids, "", "overview.csv", args.workers)
         fetch_endpoint_csv(client, fund_ids, "/portfolio", "portfolio.csv", args.workers)
         fetch_endpoint_csv(client, fund_ids, "/fee", "fee.csv", args.workers)
+
+    if args.mode == "daily":
+        known_ids = get_existing_fund_ids("overview.csv")
+        new_ids = [fid for fid in fund_ids if fid not in known_ids]
+        if new_ids:
+            print(f"🆕 พบกองทุนใหม่ {len(new_ids)} กอง -> กำลังดึง overview, portfolio, fee เพิ่มเติม...")
+            fetch_endpoint_csv(client, new_ids, "", "overview.csv", args.workers)
+            fetch_endpoint_csv(client, new_ids, "/portfolio", "portfolio.csv", args.workers)
+            fetch_endpoint_csv(client, new_ids, "/fee", "fee.csv", args.workers)
 
     if args.mode in ("daily", "all"):
         perf_by_id = fetch_endpoint_csv(client, fund_ids, "/performance", "performance.csv", args.workers)
