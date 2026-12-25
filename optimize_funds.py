@@ -293,7 +293,7 @@ def main() -> None:
         "--plans",
         type=str,
         default="",
-        help="ระบุแผนที่ต้องการรัน เช่น A,B,C (เว้นว่าง = รันครบ A-J)",
+        help="ระบุแผนที่ต้องการรัน เช่น A,B,C (เว้นว่าง = รันครบ A-P)",
     )
     args = parser.parse_args()
 
