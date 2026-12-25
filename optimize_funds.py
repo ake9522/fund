@@ -33,6 +33,12 @@ PLANS_CONFIG: list[tuple[str, str]] = [
     ("H", "LHFUND"),
     ("I", "UOBAM"),
     ("J", "KKPAM"),
+    ("K", "BBLAM"),
+    ("L", "PRINCIPAL"),
+    ("M", "ASP"),
+    ("N", "ONEAM"),
+    ("O", "TALISAM"),
+    ("P", "DAOL"),
 ]
 
 
