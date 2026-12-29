@@ -4,6 +4,7 @@ import argparse
 import ast
 import json
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,13 @@ MERGED_FILE = DATA_DIR / "merged_fund_for_optimzed.csv"
 OPT_DIR = DATA_DIR / "data_opt"
 
 NULL_STRINGS = frozenset({"", "-", "--", "n/a", "na", "nan", "none", "null", "ไม่มี"})
+
+# ตรวจจับเฉพาะรหัส Share Class ท้ายชื่อกอง เช่น -A, -B, -D, -I, -L, -A(A), -A(D), -RA, (A), (E)
+# เพื่อไม่ให้เผลอตัดชื่อกองคนละตัว เช่น K-OIL, K-ENERGY, KT-MINING
+SHARE_CLASS_SUFFIX_RE = re.compile(
+    r"(?:-[A-Z](?:\([A-Z0-9]+\))?|-(?:RA|RD|RU|IA|ID|EA|ED|PA|PD|UI)|\([A-Z]{1,3}\))$",
+    re.IGNORECASE,
+)
 
 PLANS_CONFIG: list[tuple[str, str]] = [
     ("A", "KASSET"),
@@ -55,6 +63,36 @@ def _atomic_to_csv(df: pd.DataFrame, path: Path, index: bool = False) -> None:
 
 def _is_no_tax_type(series: pd.Series) -> pd.Series:
     return series.isna() | series.astype(str).str.strip().str.lower().isin(NULL_STRINGS)
+
+
+def _get_base_fund_code(short_code: Any) -> str:
+    """ตัดรหัส Share Class ท้ายชื่อกองทุน เพื่อจัดกลุ่มกองทุนเดียวกัน"""
+    code = str(short_code).strip().upper()
+    return SHARE_CLASS_SUFFIX_RE.sub("", code).strip()
+
+
+def _deduplicate_share_classes(df: pd.DataFrame) -> pd.DataFrame:
+    """เลือกเพียง 1 Share Class ต่อกองทุน โดยคัดตัวที่ข้อมูลครบและ Sharpe Ratio 1Y สูงสุด"""
+    if df.empty:
+        return df
+
+    work = df.copy()
+    work["_base_fund"] = work["short_code"].map(_get_base_fund_code)
+    work["_has_opt_data"] = work["total_return_1y"].notna() & work["std_1y"].notna()
+    safe_std = work["std_1y"].clip(lower=1e-6)
+    work["_calc_sharpe"] = np.where(
+        work["_has_opt_data"],
+        work["total_return_1y"] / safe_std,
+        -np.inf,
+    )
+
+    work = work.sort_values(
+        by=["_has_opt_data", "_calc_sharpe", "short_code"],
+        ascending=[False, False, True],
+        na_position="last",
+    )
+    deduped = work.drop_duplicates(subset=["_base_fund"], keep="first")
+    return deduped.drop(columns=["_base_fund", "_has_opt_data", "_calc_sharpe"]).reset_index(drop=True)
 
 
 # =============================================================================
@@ -149,6 +187,10 @@ def run_single_plan(
     df_filtered["total_return_1y"] = pd.to_numeric(df_filtered["total_return_1y"], errors="coerce")
     df_filtered["std_1y"] = pd.to_numeric(df_filtered["std_1y"], errors="coerce")
 
+    before_dedup = len(df_filtered)
+    df_filtered = _deduplicate_share_classes(df_filtered)
+    print(f"   🧹 คัด Share Class ซ้ำ: {before_dedup} -> เหลือ {len(df_filtered)} กอง")
+
     df_opt = df_filtered[["short_code", "total_return_1y", "std_1y"]].dropna().copy()
     df_opt["std_1y"] = df_opt["std_1y"].clip(lower=1e-6)
 
@@ -156,7 +198,7 @@ def run_single_plan(
         print(
             f"⚠️ ข้าม {amc_name}: เข้าเกณฑ์ไม่ถึง 10 กอง ({len(df_opt)} กอง) — คงไฟล์เดิมไว้ "
             f"[รวม={len(df_perf_all)}, ตรงAMC={int(m_amc.sum())}, "
-            f"หลังกรองภาษี+ชื่อ={len(df_filtered)}, "
+            f"หลังกรองภาษี+ชื่อ={before_dedup}, หลังตัดShareClass={len(df_filtered)}, "
             f"มีreturn_1y={int(df_filtered['total_return_1y'].notna().sum())}, "
             f"มีstd_1y={int(df_filtered['std_1y'].notna().sum())}]"
         )
@@ -293,7 +335,7 @@ def main() -> None:
         "--plans",
         type=str,
         default="",
-        help="ระบุแผนที่ต้องการรัน เช่น A,B,C (เว้นว่าง = รันครบ A-P)",
+        help="ระบุแผนที่ต้องการรัน เช่น A,B,C (เว้นว่าง = รันครบ A-J)",
     )
     args = parser.parse_args()
 
@@ -318,7 +360,7 @@ def main() -> None:
         f"std_1y(ไม่ว่าง)={pd.to_numeric(df_perf_all['std_1y'], errors='coerce').notna().sum()}"
     )
     print("📋 ตัวอย่าง amc_name_en:", df_perf_all["amc_name_en"].dropna().unique()[:15].tolist())
-    
+
     total_start = time.time()
 
     succeeded = 0
