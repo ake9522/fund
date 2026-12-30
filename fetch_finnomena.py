@@ -232,22 +232,28 @@ def compute_indicators(df: pd.DataFrame) -> pd.DataFrame:
         combo[i] = c
     df["MACD_with_EMA_Streak"] = combo
 
-    # RSI 14 (Wilder)
+    # RSI 14 (Wilder — คง NaN วันแรก, เลี่ยง inf, เริ่มแสดงเมื่อครบ 14 แท่ง)
     delta = val.diff()
-    gain = delta.where(delta > 0, 0.0)
-    loss = -delta.where(delta < 0, 0.0)
-    avg_gain = gain.ewm(alpha=1 / 14, adjust=False).mean()
-    avg_loss = loss.ewm(alpha=1 / 14, adjust=False).mean()
-    rs = avg_gain / avg_loss
-    df["RSI14"] = (100 - (100 / (1 + rs))).astype("float32")
+    gain = delta.clip(lower=0.0)
+    loss = -delta.clip(upper=0.0)
+    avg_gain = gain.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+    avg_loss = loss.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+    denom_rsi = avg_gain + avg_loss
+    rsi = np.where(denom_rsi == 0, np.nan, 100.0 * avg_gain / denom_rsi)
+    df["RSI14"] = pd.Series(rsi, index=df.index, dtype="float32")
 
-    # Stochastic 14/3
-    low_min = val.rolling(window=14, min_periods=1).min()
-    high_max = val.rolling(window=14, min_periods=1).max()
-    denom = high_max - low_min
-    pct_k = pd.Series(np.where(denom == 0, np.nan, 100 * (val - low_min) / denom), index=df.index)
-    df["%K"] = pct_k.astype("float32")
-    df["%D"] = pct_k.rolling(window=3, min_periods=1).mean().astype("float32")
+    # Slow Stochastic (14, 3, 3) — ลดสัญญาณหลอกและอาการติดขอบ 0/100
+    low_min = val.rolling(window=14, min_periods=14).min()
+    high_max = val.rolling(window=14, min_periods=14).max()
+    denom_stoch = high_max - low_min
+    fast_k = pd.Series(
+        np.where(denom_stoch == 0, np.nan, 100.0 * (val - low_min) / denom_stoch),
+        index=df.index,
+    )
+    slow_k = fast_k.rolling(window=3, min_periods=3).mean()
+    slow_d = slow_k.rolling(window=3, min_periods=3).mean()
+    df["%K"] = slow_k.astype("float32")
+    df["%D"] = slow_d.astype("float32")
 
     # Bollinger Bands 20/2
     rmean = val.rolling(window=20, min_periods=1).mean()
